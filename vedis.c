@@ -9015,7 +9015,7 @@ static int UnixMmap(const char *zPath, void **ppMap, vedis_int64 *pSize)
 	/* stat the handle */
 	fstat(fd, &st);
 	/* Obtain a memory view of the whole file */
-	pMap = mmap(0, st.st_size, PROT_READ, MAP_PRIVATE|MAP_FILE, fd, 0);
+	pMap = mmap(0, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
 	rc = VEDIS_OK;
 	if( pMap == MAP_FAILED ){
 		rc = -1;
@@ -10443,6 +10443,7 @@ VEDIS_PRIVATE const vedis_kv_methods * vedisExportMemKvStorage(void)
 #else
 #include <stdlib.h>
 #endif
+#include <string.h>
 #if defined(VEDIS_ENABLE_THREADS)
 /* SyRunTimeApi: sxmutex.c */
 #if defined(__WINNT__)
@@ -10883,6 +10884,7 @@ static void * MemBackendAlloc(SyMemBackend *pBackend, sxu32 nByte)
 		pBlock = (SyMemBlock *)pBackend->pMethods->xAlloc(nByte);
 		if( pBlock != 0 || pBackend->xMemError == 0 || nRetry > SXMEM_BACKEND_RETRY 
 			|| SXERR_RETRY != pBackend->xMemError(pBackend->pUserData) ){
+				memset(pBlock, 0, nByte);
 				break;
 		}
 		nRetry++;
